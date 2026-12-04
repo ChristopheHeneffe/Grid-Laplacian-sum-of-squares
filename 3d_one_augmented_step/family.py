@@ -6,7 +6,7 @@ import os
 import sys
 from math import comb
 from fractions import Fraction
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scheme'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme3d import factorise_torus_3D, combine_edges, P_edges, levels_3D
 
 n_loc = 8

@@ -1,7 +1,7 @@
 # Independent exact verification of one augmented step in 2D, Theorem A.1. Pure Fractions, a few seconds.
 # G(r) : axial edges of weight 1, kept diagonals of weight r. M = A - L_D is the preconditioner of one augmented step. For every r in [0, r*],
 # r* = (sqrt5-1)/4, and in particular for every level r_j = F_{2j}/(2F_{2j+1}) :  M <= A <= Lambda(r) M, Lambda(r) = 2(1+r)/(1+2r), attained.
-#   (0) the construction (../scheme) against an independent Schur-complement elimination of the matrix : A - M = L_D exactly (8-torus)
+#   (0) the construction (../preconditioner) against an independent Schur-complement elimination of the matrix : A - M = L_D exactly (8-torus)
 #   (1) A <= Lambda M  <=>  P(r) = A - 2(1+r) L_D >= 0 (L_D = R_0 + r R_1), and P(r) = P0 + r P1 + r^2 P2 with P2 <= 0 : concave in r, so P(0) >= 0 and P(r*) >= 0 suffice
 #   (2) the certificates of P(0) and P(r*) : pair-sum identity, kernel 1, K1 (and K2 at r*), exact positive definiteness (in Q(sqrt5) at r*)
 #   (3) r_j < r* for all j    (4) sharpness : P(r) K1 = 0, so the Rayleigh quotient of K1 is Lambda(r)    (5) lambda_min(A, M) = 1
@@ -10,7 +10,7 @@ import sys
 import json
 import time
 from fractions import Fraction
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scheme'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme2d import factorise_torus_2D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,7 +25,7 @@ def check(ok, message):
         sys.exit(1)
 
 
-# exact arithmetic in Q(sqrt5), written here so that the verification does not use the generators
+# exact arithmetic in Q(sqrt5), written here so that the verification does not use semidefinite_program/
 def to_s5(x):
     if isinstance(x, s5):
         return x

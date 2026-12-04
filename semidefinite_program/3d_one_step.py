@@ -1,4 +1,4 @@
-# Certificate of the step in 2D (Theorem 7.1) : P = L_G - 2 L_D, kernel 1, x, y, K1 (checkerboard on the nodes of N2). Writes ../step_2d/certs/step_2d.json.
+# Certificate of the step in 3D (Theorem 8.1, factor 4/3) : P = 3 L_G - 4 L_D = 4M - L_G, kernel 1, x, y, z. About 2 min. Writes ../3d_one_step/certs/step_3d.json.
 # SDP (B.5), then the exact stage of Appendix B. Needs numpy, scipy, networkx, cvxpy (Clarabel), python-flint.
 import os
 import sys
@@ -10,35 +10,27 @@ import scipy as sc
 import cvxpy as cp
 from fractions import Fraction
 from flint import fmpq_mat, fmpq
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scheme'))
-from scheme2d import factorise_torus_2D, combine_edges
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
+from scheme3d import factorise_torus_3D, combine_edges
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'step_2d', 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '3d_one_step', 'certs')
 
 
 # ---- the matrix and the kernel
-def checkerboard(x):
-    if x%2 == 0:
-        return 0
-    if x%4 == 1:
-        return 1
-    return -1
-
-
 def kernel(a, window):
     ones = [1 for p in window]
     x = [p[0] for p in window]
     y = [p[1] for p in window]
-    K1 = [checkerboard(a[0] + p[0]) * checkerboard(a[1] + p[1]) for p in window]
-    return [ones, x, y, K1]
+    z = [p[2] for p in window]
+    return [ones, x, y, z]
 
 
 def step_matrix():
-    # P = L_G - 2 L_D on the 16-torus
-    n_sqrt = 16
-    A, D = factorise_torus_2D(n_sqrt, 0, 1, diag=False)
-    P = combine_edges([(1, A), (-2, D)])
-    return {'dim': 2, 'period': 2, 'w': 3, 'n_sqrt': n_sqrt, 'P': P, 'kernel': kernel}
+    # P = 3 L_G - 4 L_D on the 8-torus
+    n_loc = 8
+    A, D, G = factorise_torus_3D(n_loc, 1, 0, 0, Fraction(4, 3), diag=False)
+    P = combine_edges([(3, A), (-4, D)])
+    return {'dim': 3, 'period': 2, 'w': 3, 'n_sqrt': n_loc, 'P': P, 'kernel': kernel}
 
 
 # ---- the semidefinite program
@@ -372,4 +364,4 @@ def certify(name):
         json.dump(certificate, f)
 
 
-certify('2d')
+certify('3d')

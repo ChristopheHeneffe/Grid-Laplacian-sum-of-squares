@@ -1,5 +1,5 @@
 # Independent exact verification of one augmented step in 3D, Theorem 8.3. Fractions (numpy for one check), about 40 s.
-# It does not use the generators or cvxpy. For every certificate it rebuilds the matrix P from the exact construction and checks
+# It does not use semidefinite_program/ or cvxpy. For every certificate it rebuilds the matrix P from the exact construction and checks
 #   (1) P vanishes beyond distance 2 and is periodic for the translations (4,0,0), (0,4,0), (0,0,4)
 #   (2) every local matrix Q_c (27x27) is symmetric, has zero row sums, and its block H_c = Q_c[S,S] is positive definite (exact LDL^T)
 #   (3) the pair sums (B.4) : sum_{p in W, p+o in W} Q_[u-p][p, p+o] = P(u, u+o) for the 512 nodes u of the torus and the 125 offsets o in
@@ -17,7 +17,7 @@ import itertools
 import numpy as np
 from fractions import Fraction
 from family import n_loc, scale, Lambda_levels, Lambda_box, box, box_start, level_matrix, box_matrix, monomial_matrices, bernstein_matrices, check_bernstein, box_invariant
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scheme'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme3d import factorise_torus_3D, coarse_weights_3D, levels_3D, preconditioner_torus_3D, myLaplacian
 
 HERE = os.path.dirname(os.path.abspath(__file__))

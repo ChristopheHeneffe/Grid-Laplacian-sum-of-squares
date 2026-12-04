@@ -4,7 +4,7 @@
 import os
 import sys
 from fractions import Fraction
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scheme'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme2d import factorise_torus_2D, combine_edges
 
 

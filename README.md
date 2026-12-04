@@ -2,15 +2,15 @@
 
 C. Heneffe, J.F. Remacle, J.C. Delvenne (UCLouvain).
 
-The part of the proofs that is checked by computer (Appendix B of the paper). Each upper bound $L_G \preceq \Lambda M$ reduces to $P \succeq 0$ for a periodic matrix $P$, and $P \succeq 0$ is proved by a local sum of squares $P = \sum_a \tau^a Q_{[a]}$ (Lemma 6.1, (B.1)), with one positive semidefinite local matrix $Q_c$ for each class $c$ of nodes. The folders contain these local matrices (`certs/`) and a script that checks them in exact rational arithmetic (`verify.py`).
+The part of the proofs that is checked by computer (Appendix B of the paper), one folder for each result. Each upper bound $L_G \preceq \Lambda M$ reduces to $P \succeq 0$ for a periodic matrix $P$, and $P \succeq 0$ is proved by a local sum of squares $P = \sum_a \tau^a Q_{[a]}$ (Lemma 6.1, (B.1)), with one positive semidefinite local matrix $Q_c$ for each class $c$ of nodes. The folders contain these local matrices (`certs/`) and a script that checks them in exact rational arithmetic (`verify.py`).
 
 | folder | result | certified matrices |
 |---|---|---|
-| [`step_2d`](step_2d) | Theorem 7.1: $L_G \preceq 2M$ | $L_G - 2L_D$ |
-| [`step_3d`](step_3d) | Theorem 8.1: $L_G \preceq 4M$ | $3L_G - 4L_D$ |
-| [`two_augmented_steps_2d`](two_augmented_steps_2d) | Theorem 7.4: $L_{G_j} \preceq \Lambda_2(r_j) M_2^{(j)}$ | $B_0$, $B_1$, $B_2$ |
-| [`augmented_step_3d`](augmented_step_3d) | Theorem 8.3: $L_{G_j} \preceq \Lambda_j M_j$ | levels 0 to 3, and 6 Bernstein coefficients on the box $\mathcal{B}_4$ |
-| [`augmented_step_2d`](augmented_step_2d) | Theorem A.1: $L_{G(r)} \preceq \Lambda_1(r) M$, $r \in [0, r^*]$ | $P(0)$, $P(r^*)$ (entries in $\mathbb{Q}(\sqrt 5)$) |
+| [`2d_one_step`](2d_one_step) | Theorem 7.1: $L_G \preceq 2M$ | $L_G - 2L_D$ |
+| [`2d_two_augmented_steps`](2d_two_augmented_steps) | Theorem 7.4: $L_{G_j} \preceq \Lambda_2(r_j) M_2^{(j)}$ | $B_0$, $B_1$, $B_2$ |
+| [`2d_one_augmented_step`](2d_one_augmented_step) | Theorem A.1: $L_{G(r)} \preceq \Lambda_1(r) M$, $r \in [0, r^*]$ | $P(0)$, $P(r^*)$ (entries in $\mathbb{Q}(\sqrt 5)$) |
+| [`3d_one_step`](3d_one_step) | Theorem 8.1: $L_G \preceq 4M$ | $3L_G - 4L_D$ |
+| [`3d_one_augmented_step`](3d_one_augmented_step) | Theorem 8.3: $L_{G_j} \preceq \Lambda_j M_j$ | levels 0 to 3, and 6 Bernstein coefficients on the box $\mathcal{B}_4$ |
 
 Table 4 of the paper gives the classes, windows, kernels and block sizes, and Table 5 the margins.
 
@@ -22,13 +22,13 @@ Needs Python 3, numpy and networkx (no solver).
 ./verify_all.sh          # about 45 s, or python3 verify.py in one folder
 ```
 
-Each `verify.py` builds $P$ from an exact simulation of the construction ([`scheme`](scheme), or an independent Schur-complement elimination in `step_2d` and `step_3d`), checks that $P$ is periodic and vanishes beyond the distance $R$, checks the pair sums (B.4) at every node of a torus with more than $2R$ nodes per dimension, and checks that every $Q_c$ annihilates the kernel vectors and that every block $H_c$ of (B.3) is positive definite (exact $LDL^\top$). It also checks the facts that the proofs written by hand rely on (removed edges, Bernstein identities, closed forms of $\Lambda_1(r_j)$ and $\Lambda_2(r_j)$, sharpness, the formulas of Proposition 8.2 and the invariance of $\mathcal{B}_4$). It stops at the first failed check, and prints `all checks passed` otherwise.
+Each `verify.py` builds $P$ from an exact simulation of the construction of the preconditioner ([`preconditioner`](preconditioner), or an independent Schur-complement elimination in `2d_one_step` and `3d_one_step`), checks that $P$ is periodic and vanishes beyond the distance $R$, checks the pair sums (B.4) at every node of a torus with more than $2R$ nodes per dimension, and checks that every $Q_c$ annihilates the kernel vectors and that every block $H_c$ of (B.3) is positive definite (exact $LDL^\top$). It also checks the facts that the proofs written by hand rely on (removed edges, Bernstein identities, closed forms of $\Lambda_1(r_j)$ and $\Lambda_2(r_j)$, sharpness, the formulas of Proposition 8.2 and the invariance of $\mathcal{B}_4$). It stops at the first failed check, and prints `all checks passed` otherwise.
 
-The certificates are JSON files (gzipped in 3D). Every rational number is a string `"p/q"`, and an entry $a + b\sqrt 5$ is a pair `["a", "b"]`. The local matrices $Q_c$ are under the key `"Q"` and the base points $J$ of (B.2) under `"base"`; in `two_augmented_steps_2d`, the blocks $H_c = \tilde H_c + \Delta H_c$ are stored instead, as `"ht"` and `"dH"`.
+The certificates are JSON files (gzipped in 3D). Every rational number is a string `"p/q"`, and an entry $a + b\sqrt 5$ is a pair `["a", "b"]`. The local matrices $Q_c$ are under the key `"Q"` and the base points $J$ of (B.2) under `"base"`; in `2d_two_augmented_steps`, the blocks $H_c = \tilde H_c + \Delta H_c$ are stored instead, as `"ht"` and `"dH"`.
 
 ## Computing the certificates again
 
-[`generators`](generators) has one script per folder: the semidefinite program (B.5) in floating point, then the exact stage of Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 generators/step_2d.py`. The new certificates overwrite those in `certs/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `step_3d`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
+[`semidefinite_program`](semidefinite_program) has one script per folder: the semidefinite program (B.5) in floating point, then the exact stage of Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 semidefinite_program/2d_one_step.py`. The new certificates overwrite those in `certs/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `3d_one_step`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
 
 ## Scope
 

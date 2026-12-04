@@ -1,6 +1,6 @@
 # The 10 certificates of Theorem 8.3 : SDP and exact stage. Needs numpy, scipy, networkx, cvxpy (Clarabel).
-# About 30 s and 1.5 GB each. Writes ../augmented_step_3d/certs/level<j>.json.gz (Lambda_j M - A at the exact parameters of the level j) and
-# ../augmented_step_3d/certs/box<i><k>.json.gz (Bernstein coefficient (i, k) of P on the box B_4), with the exact local matrices Q_c (Fractions as strings).
+# About 30 s and 1.5 GB each. Writes ../3d_one_augmented_step/certs/level<j>.json.gz (Lambda_j M - A at the exact parameters of the level j) and
+# ../3d_one_augmented_step/certs/box<i><k>.json.gz (Bernstein coefficient (i, k) of P on the box B_4), with the exact local matrices Q_c (Fractions as strings).
 import os
 import sys
 import json
@@ -11,10 +11,10 @@ import numpy as np
 import scipy as sc
 import cvxpy as cp
 from fractions import Fraction
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'augmented_step_3d'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '3d_one_augmented_step'))
 from family import Lambda_levels, Lambda_box, level_matrix, box_matrix
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'augmented_step_3d', 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '3d_one_augmented_step', 'certs')
 
 
 # ---- the semidefinite program

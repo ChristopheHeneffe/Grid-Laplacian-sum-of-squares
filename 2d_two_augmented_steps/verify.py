@@ -1,5 +1,5 @@
 # Independent exact verification of two augmented steps in 2D, Theorem 7.4. Fractions (numpy for one check), 5 s.
-# It does not use the generators. For B0, B1, B2 it checks, in exact rational arithmetic :
+# It does not use semidefinite_program/. For B0, B1, B2 it checks, in exact rational arithmetic :
 #   (a) the matrix P (from the exact construction on the 16-torus) vanishes beyond distance 4 and is periodic for (8,0), (0,8), (4,4) : 32 classes
 #   (b) with H_c = H~_c + Delta H_c, Q_c = Phi^T H_c Phi (5x5 window, base points J = (0,0), (1,0), (0,1)) annihilates the affine functions
 #   (c) the pair sums (B.4) : sum_{p in W, p+o in W} Q_[u-p][p, p+o] = P(u, u+o) for the 256 nodes u of the torus and the 81 offsets o,
@@ -13,7 +13,7 @@ import json
 import numpy as np
 from fractions import Fraction
 from matrices import get_matrix
-sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scheme'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme2d import factorise_torus_2D, preconditioner_torus_2D, myLaplacian, combine_edges
 
 HERE = os.path.dirname(os.path.abspath(__file__))

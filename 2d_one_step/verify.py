@@ -1,5 +1,5 @@
 # Independent exact verification of the step in 2D, Theorem 7.1 : L_G <= 2M on the infinite grid. Pure Fractions, 1 s.
-# It does not use ../scheme : the removed graph D is rebuilt here by an exact Schur-complement elimination of the matrix.
+# It does not use ../preconditioner : the removed graph D is rebuilt here by an exact Schur-complement elimination of the matrix.
 #   (0) L_G - M = L_D entry by entry on the 8-torus; no removed edge touches N1, so lambda_min(L_G, M) = 1 once M <= L_G
 #   (1) all the removed weights are positive, so M <= L_G
 #   (2) L_G <= 2M  <=>  P = L_G - 2 L_D >= 0 (6.1) : the certificate (pair sums, kernel, exact positive definiteness)
