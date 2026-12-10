@@ -1,7 +1,8 @@
 # The construction in 3D on the periodic grid (torus) with n_loc x n_loc x n_loc nodes, without reweighting.
 # A step factors N1, N2, N3 (the nodes with 1, 2, 3 odd coordinates). With diag=True it is an augmented step : it keeps one face diagonal
 # N0'-N2' per face and one body diagonal N0'-N3' per cube (' = sets of the next step). The kept fill of the third substep is multiplied
-# by scale : 4/3 for the step of the paper (diag=False), 1 for its augmented steps.
+# by scale : 4/3 for the step of the paper (diag=False), 1 for its augmented steps. With nbr_steps=2, the second step acts on the nodes
+# that remain (multiples of 2), as in 2D.
 import itertools
 import numpy as np
 import networkx as nx
@@ -134,22 +135,25 @@ def factorise_node_3D(G, D, e_idx, h, n_loc, scale, diag):
     G.remove_node(e_idx)
 
 
-def factorise_torus_3D(n_loc, a, df, db, scale, diag=True):
-    # exact, one augmented step acting on G_j : returns the edges A of G_j, D = A - M as edges (removed fill and (1-scale) times the kept fill
-    # of the third substep), and the graph G_{j+1} that remains
+def factorise_torus_3D(n_loc, a, df, db, scale, diag=True, nbr_steps=1):
+    # exact, nbr_steps augmented steps acting on G_j : returns the edges A of G_j, D = A - M as edges (removed fill and (1-scale) times the
+    # kept fill of the third substep), and the graph G_{j+nbr_steps} that remains
     G = torus_3D(n_loc, Fraction(a), Fraction(df), Fraction(db))
     A = graph_to_edges(G)
     D = {}
 
-    nodes = list(G.nodes())
-    for substep in [1, 2, 3]:
-        if substep == 3:
-            s = Fraction(scale)
-        else:
-            s = 1
-        for e_idx in nodes:
-            if nbr_odd_3D(e_idx, 1) == substep:
-                factorise_node_3D(G, D, e_idx, 1, n_loc, s, diag)
+    h = 1
+    for k in range(nbr_steps):
+        nodes = list(G.nodes())
+        for substep in [1, 2, 3]:
+            if substep == 3:
+                s = Fraction(scale)
+            else:
+                s = 1
+            for e_idx in nodes:
+                if nbr_odd_3D(e_idx, h) == substep:
+                    factorise_node_3D(G, D, e_idx, h, n_loc, s, diag)
+        h = 2*h
 
     non_zero = {}
     for e, w in D.items():
@@ -158,13 +162,13 @@ def factorise_torus_3D(n_loc, a, df, db, scale, diag=True):
     return A, non_zero, G
 
 
-def coarse_weights_3D(G, n_loc):
-    # weights of the remaining graph G_{j+1} : axial, face diagonal, body diagonal (displacements in units of 2)
+def coarse_weights_3D(G, n_loc, h=2):
+    # weights of the remaining graph : axial, face diagonal, body diagonal (displacements in units of h, 2 after one step, 4 after two)
     weights = {(0, 0, 1): set(), (0, 1, 1): set(), (1, 1, 1): set()}
     for e in G.edges():
         d = []
         for axis in range(3):
-            d.append(torus_distance(e[0][axis], e[1][axis], n_loc) // 2)
+            d.append(torus_distance(e[0][axis], e[1][axis], n_loc) // h)
         d = tuple(sorted(d))
         if d not in weights:
             weights[d] = set()
@@ -208,8 +212,8 @@ def myLaplacian(edges, mapping, n):
     return L
 
 
-def preconditioner_torus_3D(n_loc, rf, rb, scale, diag=True):
-    # floating point, one augmented step acting on G_j : M = C_global L_H C_global^T with the Cholesky columns of the factored nodes
+def preconditioner_torus_3D(n_loc, rf, rb, scale, diag=True, nbr_steps=1):
+    # floating point, nbr_steps augmented steps acting on G_j : M = C_global L_H C_global^T with the Cholesky columns of the factored nodes
     G = torus_3D(n_loc, 1.0, float(rf), float(rb))
     n = n_loc**3
     mapping = {}
@@ -219,25 +223,28 @@ def preconditioner_torus_3D(n_loc, rf, rb, scale, diag=True):
 
     C_global = np.eye(n)
     removed_nodes = []
-    nodes = list(G.nodes())
-    for substep in [1, 2, 3]:
-        if substep == 3:
-            s = float(scale)
-        else:
-            s = 1
-        C = np.eye(n)
-        for e_idx in nodes:
-            if nbr_odd_3D(e_idx, 1) == substep:
-                # Cholesky factorization
-                a_ij = 0
-                for e in G.neighbors(e_idx):
-                    a_ij += G[e_idx][e]['weight']
-                    C[mapping[e], mapping[e_idx]] = -G[e_idx][e]['weight']
-                C[mapping[e_idx], mapping[e_idx]] = a_ij
-                C[:, mapping[e_idx]] /= np.sqrt(a_ij)
-                removed_nodes.append(mapping[e_idx])
-                factorise_node_3D(G, {}, e_idx, 1, n_loc, s, diag)
-        C_global = C_global @ C
+    h = 1
+    for k in range(nbr_steps):
+        nodes = list(G.nodes())
+        for substep in [1, 2, 3]:
+            if substep == 3:
+                s = float(scale)
+            else:
+                s = 1
+            C = np.eye(n)
+            for e_idx in nodes:
+                if nbr_odd_3D(e_idx, h) == substep:
+                    # Cholesky factorization
+                    a_ij = 0
+                    for e in G.neighbors(e_idx):
+                        a_ij += G[e_idx][e]['weight']
+                        C[mapping[e], mapping[e_idx]] = -G[e_idx][e]['weight']
+                    C[mapping[e_idx], mapping[e_idx]] = a_ij
+                    C[:, mapping[e_idx]] /= np.sqrt(a_ij)
+                    removed_nodes.append(mapping[e_idx])
+                    factorise_node_3D(G, {}, e_idx, h, n_loc, s, diag)
+            C_global = C_global @ C
+        h = 2*h
 
     L_H = myLaplacian(graph_to_edges(G), mapping, n)
     for removed_idx in removed_nodes:

@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# 913 MB : computed by 3d_two_augmented_steps/semidefinite_program.py, see README.md
+3d_two_augmented_steps/certs/

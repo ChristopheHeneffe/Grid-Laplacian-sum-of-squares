@@ -30,6 +30,19 @@ The certificates are JSON files (gzipped in 3D). Every rational number is a stri
 
 `semidefinite_program.py` solves the semidefinite program (B.5) in floating point, then makes the solution exact as in Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 2d_one_step/semidefinite_program.py`. The new certificates overwrite those in `certs/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `3d_one_step`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
 
+## Two augmented steps in 3D
+
+[`3d_two_augmented_steps`](3d_two_augmented_steps) bounds two augmented steps in 3D together, as Theorem 7.4 does in 2D: $L_{G_j} \preceq \Lambda_j M_2^{(j)}$ with $\Lambda_j = 9.128$, $7.257$, $7.1215$, $7.1215$ for $j = 0, 1, 2, 3$, and $\Lambda_j = 7.1215$ for every $j \geq 4$ (15 Bernstein coefficients on the box $\mathcal{B}_4$). Hence $\kappa(L_{G_0}, M_k) \leq 1.2818 \cdot 2.66861^k$ for every even $k$, against $1.282 \cdot 2.6688^k$ in Theorem 8.3: as said in Section 7.4.3, two augmented steps bring almost nothing in 3D, so the paper bounds one augmented step. This result is not in the paper.
+
+Here $P$ has 512 classes and windows $5 \times 5 \times 5$ (blocks $H_c$ of size 124), and the 19 certificates take 913 MB. They are not in the repository, and `verify_all.sh` does not check them. To compute and check them:
+
+```bash
+python3 3d_two_augmented_steps/semidefinite_program.py   # about 70 min and 2.2 GB, writes 3d_two_augmented_steps/certs/
+python3 3d_two_augmented_steps/verify.py                 # about 80 min and 2.5 GB
+```
+
+The program uses the 48 symmetries of the cube (35 local matrices instead of 512, 4680 equations instead of 186368), and is solved by SCS, each certificate starting from the solution of the previous one. An exact $LDL^\top$ of the 512 blocks would take 20 h for each certificate, so the blocks are checked by $H_c = LL^\top + E$, with a dyadic $L$ and $E$ computed exactly and diagonally dominant, which gives $H_c \succeq gI$ with $g > 0$.
+
 ## Scope
 
 The certificates prove the bounds on the infinite grid. The finite grids with $(2^p+1)^d$ nodes follow by hand (Section 7.5, Section 8.3 and Appendix D of the paper). The reweighting of Section 9.1 is not covered.
