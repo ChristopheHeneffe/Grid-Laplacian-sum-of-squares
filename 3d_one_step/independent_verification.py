@@ -361,6 +361,6 @@ for axis in range(3):
     energy_D = sum(w * signed_distance(u[axis], v[axis])**2 for (u, v), w in D.items()) / n_sqrt**3
     check(energy_A == 1 and energy_A - energy_D == Fraction(1, 4), "(3) linear function along the axis " + str(axis) + " : energy per node 1 for L_G, 1/4 for M")
 
-verify_certificate(os.path.join(HERE, 'certs', 'step_3d.json'), combine([(3, A), (-4, D)]), 3, "P = 3L_G - 4L_D")
+verify_certificate(os.path.join(HERE, 'exact_sos_certificates', 'step_3d.json'), combine([(3, A), (-4, D)]), 3, "P = 3L_G - 4L_D")
 print("  => Theorem 8.1 : M <= L_G <= 4 M, and 4 is the supremum : kappa(L_G, M) = 4 [{:.0f}s]".format(time.time() - t0))
 print("\nall checks passed")

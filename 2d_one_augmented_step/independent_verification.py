@@ -500,8 +500,8 @@ y = apply_matrix(P_star, K2)
 check(all(value.is_zero() for value in y.values()), "P(r*) K2 = 0 exactly in Q(sqrt5)")
 
 print("(2) the local certificates")
-verify_certificate(os.path.join(HERE, 'certs', 'r0.json'), {e: s5(x) for e, x in P_zero.items()}, [ones, K1], "r = 0")
-verify_certificate(os.path.join(HERE, 'certs', 'rstar.json'), P_star, [ones, K1, K2], "r = r*")
+verify_certificate(os.path.join(HERE, 'exact_sos_certificates', 'r0.json'), {e: s5(x) for e, x in P_zero.items()}, [ones, K1], "r = 0")
+verify_certificate(os.path.join(HERE, 'exact_sos_certificates', 'rstar.json'), P_star, [ones, K1, K2], "r = r*")
 
 print("(3) the levels r_j")
 r = Fraction(0)

@@ -103,7 +103,7 @@ def check_structure(edges, name):
 
 
 def verify(name):
-    with open(os.path.join(HERE, 'certs', name + '.json')) as f:
+    with open(os.path.join(HERE, 'exact_sos_certificates', name + '.json')) as f:
         certificate = json.load(f)
     edges = get_matrix(name, n_sqrt)
     check_structure(edges, name)

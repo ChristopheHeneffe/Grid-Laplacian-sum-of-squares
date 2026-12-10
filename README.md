@@ -2,7 +2,7 @@
 
 C. Heneffe, J.F. Remacle, J.C. Delvenne (UCLouvain).
 
-The part of the proofs that is checked by computer (Appendix B of the paper), one folder for each result. Each upper bound $L_G \preceq \Lambda M$ reduces to $P \succeq 0$ for a periodic matrix $P$, and $P \succeq 0$ is proved by a local sum of squares $P = \sum_a \tau^a Q_{[a]}$ (Lemma 6.1, (B.1)), with one positive semidefinite local matrix $Q_c$ for each class $c$ of nodes. Each folder contains these local matrices (`certs/`), the script that checks them in exact rational arithmetic (`verify.py`), and the script that computed them (`semidefinite_program.py`). The proof needs only `certs/` and `verify.py`; `verify.py` does not use `semidefinite_program.py`.
+The part of the proofs that is checked by computer (Appendix B of the paper), one folder for each result. Each upper bound $L_G \preceq \Lambda M$ reduces to $P \succeq 0$ for a periodic matrix $P$, and $P \succeq 0$ is proved by a local sum of squares $P = \sum_a \tau^a Q_{[a]}$ (Lemma 6.1, (B.1)), with one positive semidefinite local matrix $Q_c$ for each class $c$ of nodes. Each folder contains these local matrices (`exact_sos_certificates/`), the script that checks them in exact rational arithmetic (`independent_verification.py`), and the script that computed them (`semidefinite_program.py`). The proof needs only `exact_sos_certificates/` and `independent_verification.py`; `independent_verification.py` does not use `semidefinite_program.py`.
 
 | folder | result | certified matrices |
 |---|---|---|
@@ -19,16 +19,16 @@ Table 4 of the paper gives the classes, windows, kernels and block sizes, and Ta
 Needs Python 3, numpy and networkx (no solver).
 
 ```bash
-./verify_all.sh          # about 45 s, or python3 verify.py in one folder
+./verify_all.sh          # about 45 s, or python3 independent_verification.py in one folder
 ```
 
-Each `verify.py` builds $P$ from an exact simulation of the construction of the preconditioner ([`preconditioner`](preconditioner), or an independent Schur-complement elimination in `2d_one_step` and `3d_one_step`), checks that $P$ is periodic and vanishes beyond the distance $R$, checks the pair sums (B.4) at every node of a torus with more than $2R$ nodes per dimension, and checks that every $Q_c$ annihilates the kernel vectors and that every block $H_c$ of (B.3) is positive definite (exact $LDL^\top$). It also checks the facts that the proofs written by hand rely on (removed edges, Bernstein identities, closed forms of $\Lambda_1(r_j)$ and $\Lambda_2(r_j)$, sharpness, the formulas of Proposition 8.2 and the invariance of $\mathcal{B}_4$). It stops at the first failed check, and prints `all checks passed` otherwise.
+Each `independent_verification.py` builds $P$ from an exact simulation of the construction of the preconditioner ([`preconditioner`](preconditioner), or an independent Schur-complement elimination in `2d_one_step` and `3d_one_step`), checks that $P$ is periodic and vanishes beyond the distance $R$, checks the pair sums (B.4) at every node of a torus with more than $2R$ nodes per dimension, and checks that every $Q_c$ annihilates the kernel vectors and that every block $H_c$ of (B.3) is positive definite (exact $LDL^\top$). It also checks the facts that the proofs written by hand rely on (removed edges, Bernstein identities, closed forms of $\Lambda_1(r_j)$ and $\Lambda_2(r_j)$, sharpness, the formulas of Proposition 8.2 and the invariance of $\mathcal{B}_4$). It stops at the first failed check, and prints `all checks passed` otherwise.
 
 The certificates are JSON files (gzipped in 3D). Every rational number is a string `"p/q"`, and an entry $a + b\sqrt 5$ is a pair `["a", "b"]`. The local matrices $Q_c$ are under the key `"Q"` and the base points $J$ of (B.2) under `"base"`; in `2d_two_augmented_steps`, the blocks $H_c = \tilde H_c + \Delta H_c$ are stored instead, as `"ht"` and `"dH"`.
 
 ## Computing the certificates again
 
-`semidefinite_program.py` solves the semidefinite program (B.5) in floating point, then makes the solution exact as in Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 2d_one_step/semidefinite_program.py`. The new certificates overwrite those in `certs/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `3d_one_step`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
+`semidefinite_program.py` solves the semidefinite program (B.5) in floating point, then makes the solution exact as in Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 2d_one_step/semidefinite_program.py`. The new certificates overwrite those in `exact_sos_certificates/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `3d_one_step`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
 
 ## Two augmented steps in 3D
 
@@ -37,8 +37,8 @@ The certificates are JSON files (gzipped in 3D). Every rational number is a stri
 Here $P$ has 512 classes and windows $5 \times 5 \times 5$ (blocks $H_c$ of size 124), and the 19 certificates take 913 MB. They are not in the repository, and `verify_all.sh` does not check them. To compute and check them:
 
 ```bash
-python3 3d_two_augmented_steps/semidefinite_program.py   # about 70 min and 2.2 GB, writes 3d_two_augmented_steps/certs/
-python3 3d_two_augmented_steps/verify.py                 # about 80 min and 2.5 GB
+python3 3d_two_augmented_steps/semidefinite_program.py   # about 70 min and 2.2 GB, writes 3d_two_augmented_steps/exact_sos_certificates/
+python3 3d_two_augmented_steps/independent_verification.py   # about 80 min and 2.5 GB
 ```
 
 The program uses the 48 symmetries of the cube (35 local matrices instead of 512, 4680 equations instead of 186368), and is solved by SCS, each certificate starting from the solution of the previous one. An exact $LDL^\top$ of the 512 blocks would take 20 h for each certificate, so the blocks are checked by $H_c = LL^\top + E$, with a dyadic $L$ and $E$ computed exactly and diagonally dominant, which gives $H_c \succeq gI$ with $g > 0$.

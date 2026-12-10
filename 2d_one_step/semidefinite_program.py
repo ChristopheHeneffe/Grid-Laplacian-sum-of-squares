@@ -1,4 +1,4 @@
-# Certificate of the step in 2D (Theorem 7.1) : P = L_G - 2 L_D, kernel 1, x, y, K1 (checkerboard on the nodes of N2). Writes certs/step_2d.json.
+# Certificate of the step in 2D (Theorem 7.1) : P = L_G - 2 L_D, kernel 1, x, y, K1 (checkerboard on the nodes of N2). Writes exact_sos_certificates/step_2d.json.
 # SDP (B.5), then the exact stage of Appendix B. Needs numpy, scipy, networkx, cvxpy (Clarabel), python-flint.
 import os
 import sys
@@ -13,7 +13,7 @@ from flint import fmpq_mat, fmpq
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme2d import factorise_torus_2D, combine_edges
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exact_sos_certificates')
 
 
 # ---- the matrix and the kernel

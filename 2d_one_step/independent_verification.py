@@ -369,6 +369,6 @@ for (u, v), w in D.items():
     energy_D += w * (checkerboard(u[0]) * checkerboard(u[1]) - checkerboard(v[0]) * checkerboard(v[1]))**2
 check(energy_A / (energy_A - energy_D) == 2, "(3) the checkerboard K1 has Rayleigh quotient 2")
 
-verify_certificate(os.path.join(HERE, 'certs', 'step_2d.json'), combine([(1, A), (-2, D)]), 2, "P = L_G - 2L_D")
+verify_certificate(os.path.join(HERE, 'exact_sos_certificates', 'step_2d.json'), combine([(1, A), (-2, D)]), 2, "P = L_G - 2L_D")
 print("  => Theorem 7.1 : M <= L_G <= 2 M, and 2 is the supremum : kappa(L_G, M) = 2 [{:.0f}s]".format(time.time() - t0))
 print("\nall checks passed")

@@ -1,12 +1,12 @@
-# Independent exact verification of two augmented steps in 3D, as for one augmented step (Theorem 8.3). Fractions (numpy for two checks), about 10 min per certificate.
+# Independent exact verification of one augmented step in 3D, Theorem 8.3. Fractions (numpy for one check), about 40 s.
 # It does not use semidefinite_program.py or cvxpy. For every certificate it rebuilds the matrix P from the exact construction and checks
-#   (1) P vanishes beyond distance 4 and is periodic for the translations (8,0,0), (0,8,0), (0,0,8)
-#   (2) every local matrix Q_c (125x125) is symmetric, has zero row sums, and its block H_c = Q_c[S,S] is positive definite (H_c = L L^T + E, E exact)
-#   (3) the pair sums (B.4) : sum_{p in W, p+o in W} Q_[u-p][p, p+o] = P(u, u+o) for the 4096 nodes u of the torus and the 729 offsets o in
-#       [-4,4]^3, i.e. P = sum_a tau^a Q_[a] (B.1) >= 0
-# and : the formulas of Proposition 8.2 applied twice = the construction; the box contains the parameters of the level 4 and is invariant under the recursion;
-# P is a polynomial of degree (4,2) and equals its Bernstein combination at random points of the box; the weights of D are positive and no removed edge
-# touches N1 (M_2 <= L_Gj and lambda_min = 1); L_Gj - M_2 = L_D against the Cholesky columns of the construction.
+#   (1) P vanishes beyond distance 2 and is periodic for the translations (4,0,0), (0,4,0), (0,0,4)
+#   (2) every local matrix Q_c (27x27) is symmetric, has zero row sums, and its block H_c = Q_c[S,S] is positive definite (exact LDL^T)
+#   (3) the pair sums (B.4) : sum_{p in W, p+o in W} Q_[u-p][p, p+o] = P(u, u+o) for the 512 nodes u of the torus and the 125 offsets o in
+#       [-2,2]^3, i.e. P = sum_a tau^a Q_[a] (B.1) >= 0
+# and : the formulas of Proposition 8.2 = the construction; the box contains the parameters of the level 4 and is invariant under the recursion
+# (exact interval arithmetic); P is a polynomial of degree (2,1) and equals its Bernstein combination at random points of the box; the weights of D
+# are positive and no removed edge touches N1 (M_j <= L_Gj and lambda_min = 1); L_Gj - M_j = L_D against the Cholesky columns of the construction.
 import os
 import sys
 import json
@@ -21,58 +21,43 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '
 from scheme3d import factorise_torus_3D, combine_edges, P_edges, levels_3D, coarse_weights_3D, preconditioner_torus_3D, myLaplacian
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-period = 8
+period = 4
 classes_3D = list(itertools.product(range(period), repeat=3))
 class_idx = {}
 for c in range(len(classes_3D)):
     class_idx[classes_3D[c]] = c
-window = list(itertools.product(range(5), repeat=3))
+window = list(itertools.product(range(3), repeat=3))
 window_idx = {}
 for k in range(len(window)):
     window_idx[window[k]] = k
-offsets = list(itertools.product(range(-4, 5), repeat=3))
+offsets = list(itertools.product(range(-2, 3), repeat=3))
 
 
-# The certified constants, the matrices at the levels 0..3 and on the box, their tensor Bernstein
-# coefficients, and the invariance of the box under the recursion of Proposition 8.2 (exact interval arithmetic), as for one augmented step.
-# P(r_f, r_b) = (12 r_f + 10)^2 (12 d_f' + 10 a')(Lambda M_2 - A) is a polynomial of degree <= 4 in r_f and <= 2 in r_b (12 r_f + 10 and 12 d_f' + 10 a'
-# are the denominators 3 deg_2 of the two augmented steps, with the weights d_f', a' of G_{j+1} in units of a_j), checked exactly at extra points.
-n_loc = 16
-nbr_steps = 2
+# The certified constants, the matrices at the levels 0..3
+# and on the box, their tensor Bernstein coefficients, and the invariance of the box under the recursion of Proposition 8.2 (exact
+# interval arithmetic). P(r_f, r_b) = (12 r_f + 10)(Lambda M - A) is a polynomial of degree <= 2 in r_f and <= 1 in r_b (3 deg_2 = 12 r_f + 10 is
+# the denominator of the weights of the N2 substep, the weights of the N3 substep are affine in r_b), checked exactly at extra points.
+n_loc = 8
 scale = Fraction(1)      # no factor on the kept fill of the third substep (the step of Theorem 8.1 has 4/3)
-deg_f = 4
-deg_b = 2
-# Lambda_j of two augmented steps, at the exact parameters of the levels j = 0..3 (E_j/E_{j+2} = 9.12731, 7.25646, 7.12002, 7.11962, Lemma C.1)
-Lambda_levels = {0: Fraction(9128, 1000), 1: Fraction(7257, 1000), 2: Fraction(71215, 10000), 3: Fraction(71215, 10000)}
-# Lambda_j for every j >= 4, on the box B_4 = [r_f-, r_f+] x [r_b-, r_b+] of Theorem 8.3, which contains the parameters of the level 4
-Lambda_box = Fraction(71215, 10000)
+# Lambda_j, certified at the exact parameters of the levels j = 0..3
+Lambda_levels = {0: Fraction(3357, 1000), 1: Fraction(27195, 10000), 2: Fraction(2669, 1000), 3: Fraction(26688, 10000)}
+# Lambda_j for every j >= 4, certified on the box B_4 = [r_f-, r_f+] x [r_b-, r_b+], which contains the parameters of the level 4
+Lambda_box = Fraction(26688, 10000)
 box = (Fraction(27691, 100000), Fraction(27697, 100000), Fraction(8251, 100000), Fraction(8254, 100000))
 box_start = 4
 
 
 def level_matrix(j, Lambda):
-    # P = Lambda M_2 - A at the exact parameters of the level j
+    # P = Lambda M - A at the exact parameters of the level j
     rf, rb, a = levels_3D(scale, j)[j]
-    A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale, nbr_steps=nbr_steps)
+    A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale)
     return P_edges(A, D, Lambda)
 
 
-def denominator(rf, rb):
-    # (12 r_f + 10)^2 (12 d_f' + 10 a'), with the weights a', d_f' of G_{j+1} of Proposition 8.2 in units of a_j
-    rf = Fraction(rf)
-    rb = Fraction(rb)
-    w0 = rf + Fraction(1, 3)
-    deg2 = 4 * w0 + 2
-    w3 = 3 * w0 / deg2 + rb
-    a_next = Fraction(1, 6) + 4 * w0**2 / deg2 + scale * w3 / 2
-    df_next = w0**2 / deg2 + scale * w3 / 4
-    return (12 * rf + 10)**2 * (12 * df_next + 10 * a_next)
-
-
 def P_matrix(Lambda, rf, rb):
-    # P(r_f, r_b) = (12 r_f + 10)^2 (12 d_f' + 10 a') (Lambda M_2 - A)
-    A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale, nbr_steps=nbr_steps)
-    return combine_edges([(denominator(rf, rb), P_edges(A, D, Lambda))])
+    # P(r_f, r_b) = (12 r_f + 10)(Lambda M - A) of the proof of Theorem 8.3
+    A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale)
+    return combine_edges([(12 * Fraction(rf) + 10, P_edges(A, D, Lambda))])
 
 
 def lagrange_coeffs(nodes, i):
@@ -91,40 +76,40 @@ def lagrange_coeffs(nodes, i):
 
 
 def monomial_matrices(Lambda):
-    # P_ik with P(r_f, r_b) = sum P_ik r_f^i r_b^k, by interpolation at 5 x 3 points, then checked at two more points
-    rfs = [Fraction(i) for i in range(deg_f+1)]
-    rbs = [Fraction(k) for k in range(deg_b+1)]
+    # P_ik with P(r_f, r_b) = sum P_ik r_f^i r_b^k, by interpolation at 3 x 2 points, then checked at two more points
+    rfs = [Fraction(0), Fraction(1), Fraction(2)]
+    rbs = [Fraction(0), Fraction(1)]
     values = {}
-    for a in range(deg_f+1):
-        for b in range(deg_b+1):
+    for a in range(3):
+        for b in range(2):
             values[(a, b)] = P_matrix(Lambda, rfs[a], rbs[b])
     P_ik = {}
-    for i in range(deg_f+1):
-        for k in range(deg_b+1):
+    for i in range(3):
+        for k in range(2):
             terms = []
-            for a in range(deg_f+1):
-                for b in range(deg_b+1):
+            for a in range(3):
+                for b in range(2):
                     terms.append((lagrange_coeffs(rfs, a)[i] * lagrange_coeffs(rbs, b)[k], values[(a, b)]))
             P_ik[(i, k)] = combine_edges(terms)
 
     for (rf, rb) in [(Fraction(3, 10), Fraction(1, 10)), (Fraction(151, 500), Fraction(499, 5000))]:
         terms = []
-        for i in range(deg_f+1):
-            for k in range(deg_b+1):
+        for i in range(3):
+            for k in range(2):
                 terms.append((rf**i * rb**k, P_ik[(i, k)]))
         if P_matrix(Lambda, rf, rb) != combine_edges(terms):
-            print("P is not a polynomial of degree (4, 2)")
+            print("P is not a polynomial of degree (2, 1)")
             sys.exit(1)
     return P_ik
 
 
 def bernstein_matrices(P_ik, f0, f1, b0, b1):
-    # coefficients B[(i, k)] of the tensor Bernstein expansion on [f0, f1] x [b0, b1] (degrees 4, 2) of sum P_ik r_f^i r_b^k
+    # coefficients B[(i, k)] of the tensor Bernstein expansion on [f0, f1] x [b0, b1] (degrees 2, 1) of sum P_ik r_f^i r_b^k
     wf = f1 - f0
     wb = b1 - b0
     shifted = {}
-    for i in range(deg_f+1):
-        for k in range(deg_b+1):
+    for i in range(3):
+        for k in range(2):
             for i2 in range(i+1):
                 for k2 in range(k+1):
                     x = comb(i, i2) * f0**(i - i2) * wf**i2 * comb(k, k2) * b0**(k - k2) * wb**k2
@@ -133,12 +118,12 @@ def bernstein_matrices(P_ik, f0, f1, b0, b1):
         shifted[key] = combine_edges(shifted[key])
 
     B = {}
-    for i in range(deg_f+1):
-        for k in range(deg_b+1):
+    for i in range(3):
+        for k in range(2):
             terms = []
             for i2 in range(i+1):
                 for k2 in range(k+1):
-                    terms.append((Fraction(comb(i, i2), comb(deg_f, i2)) * Fraction(comb(k, k2), comb(deg_b, k2)), shifted[(i2, k2)]))
+                    terms.append((Fraction(comb(i, i2), comb(2, i2)) * Fraction(comb(k, k2), comb(1, k2)), shifted[(i2, k2)]))
             B[(i, k)] = combine_edges(terms)
     return B
 
@@ -160,10 +145,10 @@ def check_bernstein(P_ik, B, points):
         mu_b = (rb - b0) / (b1 - b0)
         terms_P = []
         terms_B = []
-        for i in range(deg_f+1):
-            for k in range(deg_b+1):
+        for i in range(3):
+            for k in range(2):
                 terms_P.append((rf**i * rb**k, P_ik[(i, k)]))
-                bernstein = comb(deg_f, i) * mu_f**i * (1 - mu_f)**(deg_f - i) * comb(deg_b, k) * mu_b**k * (1 - mu_b)**(deg_b - k)
+                bernstein = comb(2, i) * mu_f**i * (1 - mu_f)**(2 - i) * comb(1, k) * mu_b**k * (1 - mu_b)**(1 - k)
                 terms_B.append((bernstein, B[(i, k)]))
         if combine_edges(terms_P) != combine_edges(terms_B):
             return False
@@ -246,13 +231,13 @@ def matrix_entries(edges, name):
         for axis in range(3):
             R = max(R, abs(((v[axis] - u[axis] + n_loc//2) % n_loc) - n_loc//2))
     periodic = True
-    for gamma in [(8, 0, 0), (0, 8, 0), (0, 0, 8)]:
+    for gamma in [(4, 0, 0), (0, 4, 0), (0, 0, 4)]:
         for (u, v), w in edges.items():
             u2 = tuple((u[axis] + gamma[axis]) % n_loc for axis in range(3))
             v2 = tuple((v[axis] + gamma[axis]) % n_loc for axis in range(3))
             if edges.get(edge_key(u2, v2), 0) != w:
                 periodic = False
-    check(R <= 4 and periodic, name + " : P vanishes beyond distance " + str(R) + " <= 4 and is periodic for (8,0,0), (0,8,0), (0,0,8)")
+    check(R <= 2 and periodic, name + " : P vanishes beyond distance " + str(R) + " <= 2 and is periodic for (4,0,0), (0,4,0), (0,0,4)")
 
     P = {}
     for u in itertools.product(range(n_loc), repeat=3):
@@ -268,40 +253,23 @@ def matrix_entries(edges, name):
     return P
 
 
-def positive_definite(H):
-    # H = L L^T + E, with L = K / 2^50 the Cholesky factor of H - (lambda_min/2) I in floating point rounded to a dyadic lower triangular matrix,
-    # and E = H - L L^T computed exactly. If the gap g = min_i (E_ii - sum_{j != i} |E_ij|) is positive, then E >= g I (Gershgorin) and
-    # H >= L L^T + g I >= g I : H is positive definite and g is a lower bound on its smallest eigenvalue. The floating point only chooses L.
-    n = len(H)
-    H_float = np.array([[float(x) for x in row] for row in H])
-    lambda_min = np.linalg.eigvalsh(H_float)[0]
-    if lambda_min <= 0:
-        return False, Fraction(0)
-    try:
-        L = np.linalg.cholesky(H_float - lambda_min / 2 * np.eye(n))
-    except np.linalg.LinAlgError:
-        return False, Fraction(0)
-    K = [[int(round(L[i, j] * 2**50)) for j in range(i+1)] for i in range(n)]
-    gap = None
-    for i in range(n):
-        off_diagonal = Fraction(0)
-        for j in range(n):
-            # (K K^T)_ij, K lower triangular
-            s = 0
-            for k in range(min(i, j) + 1):
-                s += K[i][k] * K[j][k]
-            E_ij = H[i][j] - Fraction(s, 2**100)
-            if i == j:
-                diagonal = E_ij
-            else:
-                off_diagonal += abs(E_ij)
-        if gap is None or diagonal - off_diagonal < gap:
-            gap = diagonal - off_diagonal
-    return gap > 0, gap
+def ldl_positive(M):
+    n = len(M)
+    A = [row[:] for row in M]
+    for k in range(n):
+        d = A[k][k]
+        if d <= 0:
+            return False
+        for i in range(k+1, n):
+            if A[i][k] != 0:
+                f = A[i][k] / d
+                for j in range(k+1, n):
+                    A[i][j] -= f * A[k][j]
+    return True
 
 
 def verify_certificate(name, meta, Lambda, edges):
-    with gzip.open(os.path.join(HERE, 'certs', name + '.json.gz'), 'rt') as f:
+    with gzip.open(os.path.join(HERE, 'exact_sos_certificates', name + '.json.gz'), 'rt') as f:
         certificate = json.load(f)
     same = Fraction(certificate['Lambda']) == Lambda
     for key, value in meta.items():
@@ -312,20 +280,16 @@ def verify_certificate(name, meta, Lambda, edges):
     P = matrix_entries(edges, name)
 
     ok = True
-    gap_min = None
     for Q_c in Q:
-        for i in range(len(window)):
+        for i in range(27):
             if sum(Q_c[i]) != 0:
                 ok = False
-            for j in range(len(window)):
+            for j in range(27):
                 if Q_c[i][j] != Q_c[j][i]:
                     ok = False
-        positive, gap = positive_definite([row[1:] for row in Q_c[1:]])
-        if not positive:
+        if not ldl_positive([row[1:] for row in Q_c[1:]]):
             ok = False
-        if gap_min is None or gap < gap_min:
-            gap_min = gap
-    check(ok, name + " : every Q_c is symmetric, has zero row sums, and its block H_c = Q_c[S,S] is positive definite (H_c = L L^T + E, E diagonally dominant, lambda_min(H_c) >= {:.2e})".format(float(gap_min)))
+    check(ok, name + " : every Q_c is symmetric, has zero row sums, and its block H_c = Q_c[S,S] is positive definite (exact LDL^T)")
 
     # the pair sums (B.4) for every node of the torus and every offset : the pairs (p, p+o) of the window, then the sum
     window_pairs = {}
@@ -343,14 +307,13 @@ def verify_certificate(name, meta, Lambda, edges):
                 total += Q[class_idx[((u[0] - p[0]) % period, (u[1] - p[1]) % period, (u[2] - p[2]) % period)]][i][j]
             if total != P[(u, o)]:
                 nbr_wrong += 1
-    check(nbr_wrong == 0, name + " : the pair sums (B.4) hold exactly, i.e. P = sum_a tau^a Q_[a], for all " + str(n_loc**3) + " nodes x " + str(len(offsets)) + " offsets (diagonal included)")
+    check(nbr_wrong == 0, name + " : the pair sums (B.4) hold exactly, i.e. P = sum_a tau^a Q_[a], for all " + str(n_loc**3) + " nodes x 125 offsets (diagonal included)")
 
 
 def lambda_min_check():
-    # M_2 <= L_Gj and lambda_min(L_Gj, M_2) = 1 : D has only positive weights (so L_D >= 0 and M_2 <= L_Gj) and no edge of D touches a node
-    # of N1 of the first augmented step, so e_v^T M_2 e_v = e_v^T L_Gj e_v there. Checked at the levels 0..3 and at the 4 corners of the box; for other
-    # (r_f, r_b) >= 0 the weights of D are sums of products and quotients of positive weights of G_j, and the rule for the removed edges does not
-    # depend on the parameters.
+    # M_j <= L_Gj and lambda_min(L_Gj, M_j) = 1 : D has only positive weights (so L_D >= 0 and M_j <= L_Gj) and no edge of D touches a node
+    # of N1, so e_v^T M_j e_v = e_v^T L_Gj e_v there. Checked at the levels 0..3 and at the 4 corners of the box; for other (r_f, r_b) >= 0 the weights of D
+    # are sums of products and quotients of positive weights of G_j, and the rule for the removed edges does not depend on the parameters.
     points = []
     for j in range(4):
         rf, rb, a = levels_3D(scale, j)[j]
@@ -360,24 +323,25 @@ def lambda_min_check():
     positive = True
     away_from_N1 = True
     for rf, rb in points:
-        A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale, nbr_steps=nbr_steps)
+        A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale)
         for (u, v), w in D.items():
             if w <= 0:
                 positive = False
             if sum(c%2 for c in u) == 1 or sum(c%2 for c in v) == 1:
                 away_from_N1 = False
-    check(positive and away_from_N1, "the weights of D are positive and no removed edge touches N1 (levels 0-3 and the 4 corners of the box) : M_2 <= L_Gj and lambda_min(L_Gj, M_2) = 1")
+    check(positive and away_from_N1, "the weights of D are positive and no removed edge touches N1 (levels 0-3 and the 4 corners of the box) : M_j <= L_Gj and lambda_min(L_Gj, M_j) = 1")
 
 
 def family_checks():
     levels = levels_3D(scale, 6)
+    a = Fraction(1)
+    df = Fraction(0)
+    db = Fraction(0)
     ok = True
     for j in range(4):
-        # two augmented steps from the level j, in units of a_j
-        rf, rb, a = levels[j]
-        A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale, nbr_steps=nbr_steps)
-        weights = coarse_weights_3D(G, n_loc, 4)
-        # G_{j+2} must have the form of G_j : axial edges, face and body diagonals, one weight for each
+        A, D, G = factorise_torus_3D(n_loc, a, df, db, scale)
+        weights = coarse_weights_3D(G, n_loc)
+        # G_{j+1} must have the form of G_j : axial edges, face and body diagonals, one weight for each
         if len(weights) != 3:
             ok = False
         for displacement in weights:
@@ -385,12 +349,12 @@ def family_checks():
                 ok = False
         if not ok:
             break
-        a2 = list(weights[(0, 0, 1)])[0]
-        df2 = list(weights[(0, 1, 1)])[0]
-        db2 = list(weights[(1, 1, 1)])[0]
-        if (df2 / a2, db2 / a2, a * a2) != levels[j+2]:
+        a = list(weights[(0, 0, 1)])[0]
+        df = list(weights[(0, 1, 1)])[0]
+        db = list(weights[(1, 1, 1)])[0]
+        if (df / a, db / a, a) != levels[j+1]:
             ok = False
-    check(ok, "the formulas of Proposition 8.2 applied twice are the construction (two augmented steps on the 16^3 torus from the level j, j = 0..3)")
+    check(ok, "the formulas of Proposition 8.2 are the construction (one augmented step on the 8^3 torus, j = 0..3)")
 
     rf, rb, a = levels_3D(scale, box_start)[box_start]
     f0, f1, b0, b1 = box
@@ -403,17 +367,17 @@ def family_checks():
     points = []
     for k in range(3):
         points.append((f0 + (f1 - f0) * Fraction(rnd.randint(0, 100), 100), b0 + (b1 - b0) * Fraction(rnd.randint(0, 100), 100)))
-    check(check_bernstein(P_ik, B, points), "P = (12 r_f+10)^2 (12 d_f'+10 a')(Lambda M_2 - L_Gj) is a polynomial of degree (4,2) and equals its Bernstein combination at random points of the box")
+    check(check_bernstein(P_ik, B, points), "P = (12 r_f+10)(Lambda M_j - L_Gj) is a polynomial of degree (2,1) and equals its Bernstein combination at random points of the box")
 
 
 def removed_edges_equal_difference():
     worst = 0
     for (rf, rb) in [(Fraction(0), Fraction(0)), (Fraction(3, 10), Fraction(1, 10)), (Fraction(1, 5), Fraction(1, 20))]:
-        A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale, nbr_steps=nbr_steps)
-        L_G, M, mapping = preconditioner_torus_3D(n_loc, rf, rb, scale, nbr_steps=nbr_steps)
+        A, D, G = factorise_torus_3D(n_loc, 1, rf, rb, scale)
+        L_G, M, mapping = preconditioner_torus_3D(n_loc, rf, rb, scale)
         L_D = myLaplacian(D, mapping, n_loc**3)
         worst = max(worst, np.abs((L_G - M) - L_D).max())
-    check(worst < 1e-12, "L_Gj - M_2 = L_D (removed edges exact, Cholesky columns of the construction in floating point) : largest difference {:.1e}".format(worst))
+    check(worst < 1e-12, "L_Gj - M_j = L_D (removed edges exact, Cholesky columns of the construction in floating point) : largest difference {:.1e}".format(worst))
 
 
 family_checks()
@@ -421,13 +385,14 @@ removed_edges_equal_difference()
 lambda_min_check()
 for j in range(4):
     verify_certificate('level' + str(j), {'kind': 'level', 'j': j}, Lambda_levels[j], level_matrix(j, Lambda_levels[j]))
-    print("  => level", j, ": M_2 <= L_Gj <=", float(Lambda_levels[j]), "M_2")
-for i in range(5):
-    for k in range(3):
+    print("  => level", j, ": M_j <= L_Gj <=", float(Lambda_levels[j]), "M_j")
+for i in range(3):
+    for k in range(2):
         verify_certificate('box' + str(i) + str(k), {'kind': 'box', 'i': i, 'k': k}, Lambda_box, box_matrix(i, k))
-print("  => levels j >=", box_start, "(box, 15 Bernstein coefficients) : M_2 <= L_Gj <=", float(Lambda_box), "M_2")
+print("  => levels j >=", box_start, "(box, 6 Bernstein coefficients) : M_j <= L_Gj <=", float(Lambda_box), "M_j")
 
-# pairs of augmented steps from G_0 : the levels 0, 2, 4, ..., and Lambda_2b = Lambda_box for 2b >= 4
-constant = max(Lambda_levels[0] / Lambda_box, Lambda_levels[0] * Lambda_levels[2] / Lambda_box**2)
-print("\nall checks passed : kappa(L_G0, M_k) <= prod_(b<k/2) Lambda_2b <= {:.4f} * {:.5f}^k for every even k >= 2, exponent log_64({:.5f}) = {:.4f}".format(
-    float(constant), math.sqrt(Lambda_box), math.sqrt(Lambda_box), math.log(float(Lambda_box), 64) / 2))
+product = Fraction(1)
+for j in range(3):
+    product *= Lambda_levels[j]
+print("\nall checks passed : kappa(L_G0, M_k) <= prod_(j<k) Lambda_j <= {:.4f} * {}^k for every k >= 1 (Theorem 8.3), exponent log_64({}) = {:.4f}".format(
+    float(product / Lambda_box**3), float(Lambda_box), float(Lambda_box), math.log(float(Lambda_box), 64)))

@@ -7,7 +7,7 @@
 #   2. residual of the pair-sum equations; independent rows and pivot columns of C (rank modulo a prime with python-flint);
 #      exact solve of C[rows, cols] y = residual[rows];  Delta H = y on the pivot columns, 0 elsewhere
 #   3. exact checks : all the equations hold for H = H~ + Delta H, and every H_c is positive definite (exact LDL^T), so P >= 0.
-# Writes certs/<name>.json (H~ and Delta H).
+# Writes exact_sos_certificates/<name>.json (H~ and Delta H).
 import os
 import sys
 import json
@@ -21,7 +21,7 @@ from flint import nmod_mat, fmpz_mat
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme2d import factorise_torus_2D, combine_edges
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exact_sos_certificates')
 w = 5
 n_sqrt = 16
 BITS = 36

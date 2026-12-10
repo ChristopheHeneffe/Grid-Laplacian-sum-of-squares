@@ -1,6 +1,6 @@
 # The 10 certificates of Theorem 8.3 : SDP and exact stage. Needs numpy, scipy, networkx, cvxpy (Clarabel).
-# About 30 s and 1.5 GB each. Writes certs/level<j>.json.gz (Lambda_j M - A at the exact parameters of the level j) and
-# certs/box<i><k>.json.gz (Bernstein coefficient (i, k) of P on the box B_4), with the exact local matrices Q_c (Fractions as strings).
+# About 30 s and 1.5 GB each. Writes exact_sos_certificates/level<j>.json.gz (Lambda_j M - A at the exact parameters of the level j) and
+# exact_sos_certificates/box<i><k>.json.gz (Bernstein coefficient (i, k) of P on the box B_4), with the exact local matrices Q_c (Fractions as strings).
 import os
 import sys
 import json
@@ -15,7 +15,7 @@ from fractions import Fraction
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme3d import factorise_torus_3D, combine_edges, P_edges, levels_3D
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exact_sos_certificates')
 
 
 # ---- the matrices : the constants Lambda_j, P = Lambda M - A at the levels 0..3, and the Bernstein coefficients of

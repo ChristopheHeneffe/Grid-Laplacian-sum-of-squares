@@ -1,6 +1,6 @@
 # The 19 certificates of two augmented steps in 3D : SDP and exact stage, as for one augmented step. Needs numpy, scipy, networkx, scs.
-# Writes certs/level<j>.json.gz (Lambda_j M_2 - A at the exact parameters of the level j) and
-# certs/box<i><k>.json.gz (Bernstein coefficient (i, k) of P on the box B_4), with the exact local matrices Q_c (Fractions as strings).
+# Writes exact_sos_certificates/level<j>.json.gz (Lambda_j M_2 - A at the exact parameters of the level j) and
+# exact_sos_certificates/box<i><k>.json.gz (Bernstein coefficient (i, k) of P on the box B_4), with the exact local matrices Q_c (Fractions as strings).
 # P has 512 classes and windows 5x5x5 (blocks H_c of size 124). The SDP uses the 48 symmetries of the cube (35 local matrices, 4680 equations instead
 # of 186368), is solved by SCS, and starts each certificate from the solution of the previous one. About 70 min and 2.2 GB for the 19 certificates.
 import os
@@ -17,7 +17,7 @@ from fractions import Fraction
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme3d import factorise_torus_3D, combine_edges, P_edges, levels_3D
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exact_sos_certificates')
 EPS = 1e-9
 MAX_ITERS = 100000
 

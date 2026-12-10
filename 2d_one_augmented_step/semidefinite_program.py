@@ -1,5 +1,5 @@
 # Certificates of one augmented step in 2D (Theorem A.1), at r = 0 and r = r* = (sqrt5-1)/4 : SDP, then exact local matrices Q_c.
-# Needs numpy, scipy, networkx, cvxpy (Clarabel). Writes certs/r0.json and rstar.json (entries in Q(sqrt5)). A few seconds.
+# Needs numpy, scipy, networkx, cvxpy (Clarabel). Writes exact_sos_certificates/r0.json and rstar.json (entries in Q(sqrt5)). A few seconds.
 # r = 0  : h~ = dyadic rounding of the SDP solution, exact correction of the residual by a sparse exact elimination, h = h~ + dh.
 # r = r* : P = P' + sqrt5 P'' with rational P', P'' (P_prime, P_second), and the equations are rational, so h = h' + sqrt5 h'' with C h' = P' and
 #          C h'' = P''. h'' = exact rational solution near the minimum-norm one, h' = exact correction of the rounding of h_num - sqrt5 h''.
@@ -15,7 +15,7 @@ from fractions import Fraction
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme2d import factorise_torus_2D, combine_edges
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exact_sos_certificates')
 
 
 # ---- arithmetic in Q(sqrt5)
