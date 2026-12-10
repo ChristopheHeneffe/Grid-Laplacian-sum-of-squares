@@ -25,7 +25,7 @@ def check(ok, message):
         sys.exit(1)
 
 
-# exact arithmetic in Q(sqrt5), written here so that the verification does not use semidefinite_program/
+# exact arithmetic in Q(sqrt5), written here so that the verification does not use semidefinite_program.py
 def to_s5(x):
     if isinstance(x, s5):
         return x

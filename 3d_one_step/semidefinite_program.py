@@ -1,4 +1,4 @@
-# Certificate of the step in 3D (Theorem 8.1, factor 4/3) : P = 3 L_G - 4 L_D = 4M - L_G, kernel 1, x, y, z. About 2 min. Writes ../3d_one_step/certs/step_3d.json.
+# Certificate of the step in 3D (Theorem 8.1, factor 4/3) : P = 3 L_G - 4 L_D = 4M - L_G, kernel 1, x, y, z. About 2 min. Writes certs/step_3d.json.
 # SDP (B.5), then the exact stage of Appendix B. Needs numpy, scipy, networkx, cvxpy (Clarabel), python-flint.
 import os
 import sys
@@ -13,7 +13,7 @@ from flint import fmpq_mat, fmpq
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'preconditioner'))
 from scheme3d import factorise_torus_3D, combine_edges
 
-CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '3d_one_step', 'certs')
+CERTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'certs')
 
 
 # ---- the matrix and the kernel

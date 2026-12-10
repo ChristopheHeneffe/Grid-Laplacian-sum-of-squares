@@ -2,7 +2,7 @@
 
 C. Heneffe, J.F. Remacle, J.C. Delvenne (UCLouvain).
 
-The part of the proofs that is checked by computer (Appendix B of the paper), one folder for each result. Each upper bound $L_G \preceq \Lambda M$ reduces to $P \succeq 0$ for a periodic matrix $P$, and $P \succeq 0$ is proved by a local sum of squares $P = \sum_a \tau^a Q_{[a]}$ (Lemma 6.1, (B.1)), with one positive semidefinite local matrix $Q_c$ for each class $c$ of nodes. The folders contain these local matrices (`certs/`) and a script that checks them in exact rational arithmetic (`verify.py`).
+The part of the proofs that is checked by computer (Appendix B of the paper), one folder for each result. Each upper bound $L_G \preceq \Lambda M$ reduces to $P \succeq 0$ for a periodic matrix $P$, and $P \succeq 0$ is proved by a local sum of squares $P = \sum_a \tau^a Q_{[a]}$ (Lemma 6.1, (B.1)), with one positive semidefinite local matrix $Q_c$ for each class $c$ of nodes. Each folder contains these local matrices (`certs/`), the script that checks them in exact rational arithmetic (`verify.py`), and the script that computed them (`semidefinite_program.py`). The proof needs only `certs/` and `verify.py`; `verify.py` does not use `semidefinite_program.py`.
 
 | folder | result | certified matrices |
 |---|---|---|
@@ -28,7 +28,7 @@ The certificates are JSON files (gzipped in 3D). Every rational number is a stri
 
 ## Computing the certificates again
 
-[`semidefinite_program`](semidefinite_program) has one script per folder: the semidefinite program (B.5) in floating point, then the exact stage of Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 semidefinite_program/2d_one_step.py`. The new certificates overwrite those in `certs/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `3d_one_step`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
+`semidefinite_program.py` solves the semidefinite program (B.5) in floating point, then makes the solution exact as in Appendix B (rounding, exact correction, exact $LDL^\top$). Install `pip install -r requirements.txt` and run, e.g., `python3 2d_one_step/semidefinite_program.py`. The new certificates overwrite those in `certs/`. They may differ from the saved ones, since the program is solved in floating point, but they pass the same checks. Time: a few seconds in 2D, 30 s for each certificate of Theorem 7.4, 2 min for `3d_one_step`, 30 s and 1.5 GB for each of the 10 certificates of Theorem 8.3.
 
 ## Scope
 

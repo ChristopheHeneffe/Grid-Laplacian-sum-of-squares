@@ -1,5 +1,5 @@
 # Checking the certificates (verify.py, verify_all.sh) needs only numpy and networkx.
-# Computing them again (semidefinite_program/) needs all of these. Tested versions (Python 3.10); other recent versions should work.
+# Computing them again (semidefinite_program.py) needs all of these. Tested versions (Python 3.10); other recent versions should work.
 numpy==2.2.6
 networkx==3.4.2
 scipy==1.15.3
